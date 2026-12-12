@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #101827;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 20px;
+}
+
+body.light {
+    background: #f1f5f9;
+    color: #101827;
+}
+
+h1 {
+    color: #3b82f6;
+    font-size: 38px;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 20px;
+    margin: 6px;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+#game, #difficulty {
+    display: none;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(3, 90px);
+    gap: 8px;
+    justify-content: center;
+    margin: 25px auto;
+}
+
+.cells {
+    width: 90px;
+    height: 90px;
+    background: #263449;
+    color: white;
+    font-size: 38px;
+    font-weight: bold;
+}
+
+.cells:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+#status {
+    font-size: 21px;
+    margin: 20px;
+}
+
+.score {
+    margin: 20px;
+    font-size: 17px;
+}
+
+#settings {
+    margin-bottom: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="settings">
+    <button id="themeButton">Light / Dark</button>
+    <button id="soundButton">Sound: ON</button>
+</div>
+
+<!-- MAIN MENU -->
+
+<div id="menu">
+
+    <h1>TIC TAC TOE</h1>
+
+    <p>Choose Your Game Mode</p>
+
+    <button id="twoPlayers">2 Players</button>
+
+    <button id="computer">Vs Computer</button>
+
+    <div id="difficulty">
+
+        <h2>Select Difficulty</h2>
+
+        <button class="level" data-level="easy">Easy</button>
+
+        <button class="level" data-level="medium">Medium</button>
+
+        <button class="level" data-level="hard">Hard</button>
+
+    </div>
+
+    <div id="symbolChoice" style="display:none;">
+
+        <h2>Choose Your Symbol</h2>
+
+        <button id="chooseX">Play as X</button>
+
+        <button id="chooseO">Play as O</button>
+
+    </div>
+
+</div>
+
+<!-- GAME SCREEN -->
+
+<div id="game">
+
+    <h1>TIC TAC TOE</h1>
+
+    <div id="status">Player X Turn</div>
+
+    <div id="board">
+
+        <button class="cells"></button>
+        <button class="cells"></button>
+        <button class="cells"></button>
+
+        <button class="cells"></button>
+        <button class="cells"></button>
+        <button class="cells"></button>
+
+        <button class="cells"></button>
+        <button class="cells"></button>
+        <button class="cells"></button>
+
+    </div>
+
+    <div class="score">
+        X Wins: <span id="xScore">0</span>
+        <br><br>
+        O Wins: <span id="oScore">0</span>
+        <br><br>
+        Draws: <span id="drawScore">0</span>
+    </div>
+
+    <button id="reset">Restart Game</button>
+
+    <button id="back">Main Menu</button>
+
+</div>
+
+<script>
+
+// HTML ELEMENTS
+
+const cells = document.querySelectorAll(".cells");
+
+const statusText = document.getElementById("status");
+
+const twoPlayers = document.getElementById("twoPlayers");
+
+const computer = document.getElementById("computer");
+
+const difficulty = document.getElementById("difficulty");
+
+const menu = document.getElementById("menu");
+
+const game = document.getElementById("game");
+
+const levels = document.querySelectorAll(".level");
+
+const symbolChoice = document.getElementById("symbolChoice");
+
+// GAME VARIABLES
+
+let currentplayer = "X";
+
+let gameActive = true;
+
+let gameMode = "";
+
+let computerLevel = "";
+
+let humanSymbol = "X";
+
+let computerSymbol = "O";
+
+let board = ["", "", "", "", "", "", "", "", ""];
+
+let scores = { X: 0, O: 0, draw: 0 };
+
+let soundOn = true;
+
+const winConditions = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+];
+
+// GAME MODE
+
+twoPlayers.addEventListener("click", function() {
+
+    gameMode = "2players";
+
+    startGame();
+
+});
+
+computer.addEventListener("click", function() {
+
+    gameMode = "computer";
+
+    difficulty.style.display = "block";
+
+});
+
+// DIFFICULTY
+
+levels.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        computerLevel = button.dataset.level;
+
+        symbolChoice.style.display = "block";
+
+    });
+
+});
+
+// SYMBOL SELECTION
+
+document.getElementById("chooseX").onclick = function() {
+
+    humanSymbol = "X";
+    computerSymbol = "O";
+
+    startGame();
+
+};
+
+document.getElementById("chooseO").onclick = function() {
+
+    humanSymbol = "O";
+    computerSymbol = "X";
+
+    startGame();
+
+};
+
+// START GAME
+
+function startGame() {
+
+    menu.style.display = "none";
+
+    game.style.display = "block";
+
+    symbolChoice.style.display = "none";
+
+    difficulty.style.display = "none";
+
+    currentplayer = "X";
+
+    resetBoard();
+
+    if (gameMode === "computer" &&
+        currentplayer === computerSymbol) {
+
+        setTimeout(computerMove, 400);
+
+    }
+
+}
+
+// CELL CLICK
+
+cells.forEach(function(cell, index) {
+
+    cell.addEventListener("click", function() {
+
+        if (!gameActive || board[index] !== "") return;
+
+        if (gameMode === "computer" &&
+            currentplayer === computerSymbol) return;
+
+        makeMove(index, currentplayer);
+
+        if (!gameActive) return;
+
+        if (gameMode === "computer") {
+
+            setTimeout(computerMove, 400);
+
+        } else {
+
+            currentplayer = currentplayer === "X" ? "O" : "X";
+
+            updateStatus();
+
+        }
+
+    });
+
+});
+
+// MAKE MOVE
+
+function makeMove(index, player) {
+
+    board[index] = player;
+
+    cells[index].textContent = player;
+
+    playSound();
+
+    checkWinner();
+
+}
+
+// CHECK WINNER
+
+function checkWinner() {
+
+    for (let condition of winConditions) {
+
+        const [a, b, c] = condition;
+
+        if (
+            board[a] !== "" &&
+            board[a] === board[b] &&
+            board[b] === board[c]
+        ) {
+
+            gameActive = false;
+
+            statusText.textContent = board[a] + " Wins!";
+
+            scores[board[a]]++;
+
+            updateScore();
+
+            return true;
+
+        }
+
+    }
+
+    if (!board.includes("")) {
+
+        gameActive = false;
+
+        statusText.textContent = "It's a Draw!";
+
+        scores.draw++;
+
+        updateScore();
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+// UPDATE STATUS
+
+function updateStatus() {
+
+    statusText.textContent =
+        "Player " + currentplayer + " Turn";
+
+}
+
+// COMPUTER MOVE
+
+function computerMove() {
+
+    if (!gameActive) return;
+
+    let emptyCells = [];
+
+    board.forEach(function(value, index) {
+
+        if (value === "") {
+
+            emptyCells.push(index);
+
+        }
+
+    });
+
+    if (emptyCells.length === 0) return;
+
+    let move;
+
+    if (computerLevel === "easy") {
+
+        move = emptyCells[
+            Math.floor(Math.random() * emptyCells.length)
+        ];
+
+    }
+
+    else if (computerLevel === "medium") {
+
+        move = getSmartMove(emptyCells);
+
+    }
+
+    else {
+
+        move = getBestMove();
+
+    }
+
+    makeMove(move, computerSymbol);
+
+    if (gameActive) {
+
+        currentplayer = humanSymbol;
+
+        updateStatus();
+
+    }
+
+}
+
+// MEDIUM AI
+
+function getSmartMove(emptyCells) {
+
+    // Check computer winning move
+
+    for (let i of emptyCells) {
+
+        board[i] = computerSymbol;
+
+        let win = hasWon(computerSymbol);
+
+        board[i] = "";
+
+        if (win) return i;
+
+    }
+
+    // Block player's winning move
+
+    for (let i of emptyCells) {
+
+        board[i] = humanSymbol;
+
+        let block = hasWon(humanSymbol);
+
+        board[i] = "";
+
+        if (block) return i;
+
+    }
+
+    // Otherwise random move
+
+    return emptyCells[
+        Math.floor(Math.random() * emptyCells.length)
+    ];
+
+}
+
+// CHECK WINNING CONDITION
+
+function hasWon(player) {
+
+    return winConditions.some(function(condition) {
+
+        return condition.every(function(index) {
+
+            return board[index] === player;
+
+        });
+
+    });
+
+}
+
+// HARD AI - MINIMAX
+
+function minimax(isMaximizing) {
+
+    if (hasWon(computerSymbol)) return 10;
+
+    if (hasWon(humanSymbol)) return -10;
+
+    if (!board.includes("")) return 0;
+
+    if (isMaximizing) {
+
+        let best = -Infinity;
+
+        for (let i = 0; i < 9; i++) {
+
+            if (board[i] === "") {
+
+                board[i] = computerSymbol;
+
+                let score = minimax(false);
+
+                board[i] = "";
+
+                best = Math.max(best, score);
+
+            }
+
+        }
+
+        return best;
+
+    } else {
+
+        let best = Infinity;
+
+        for (let i = 0; i < 9; i++) {
+
+            if (board[i] === "") {
+
+                board[i] = humanSymbol;
+
+                let score = minimax(true);
+
+                board[i] = "";
+
+                best = Math.min(best, score);
+
+            }
+
+        }
+
+        return best;
+
+    }
+
+}
+
+function getBestMove() {
+
+    let bestScore = -Infinity;
+
+    let bestMove = -1;
+
+    for (let i = 0; i < 9; i++) {
+
+        if (board[i] === "") {
+
+            board[i] = computerSymbol;
+
+            let score = minimax(false);
+
+            board[i] = "";
+
+            if (score > bestScore) {
+
+                bestScore = score;
+
+                bestMove = i;
+
+            }
+
+        }
+
+    }
+
+    return bestMove;
+
+}
+
+// RESET BOARD
+
+function resetBoard() {
+
+    board = ["", "", "", "", "", "", "", "", ""];
+
+    gameActive = true;
+
+    cells.forEach(function(cell) {
+
+        cell.textContent = "";
+
+    });
+
+    updateStatus();
+
+}
+
+// UPDATE SCORE
+
+function updateScore() {
+
+    document.getElementById("xScore").textContent = scores.X;
+
+    document.getElementById("oScore").textContent = scores.O;
+
+    document.getElementById("drawScore").textContent = scores.draw;
+
+}
+
+// RESTART
+
+document.getElementById("reset").onclick = function() {
+
+    resetBoard();
+
+    if (gameMode === "computer" &&
+        currentplayer === computerSymbol) {
+
+        setTimeout(computerMove, 400);
+
+    }
+
+};
+
+// MAIN MENU
+
+document.getElementById("back").onclick = function() {
+
+    game.style.display = "none";
+
+    menu.style.display = "block";
+
+    difficulty.style.display = "none";
+
+    symbolChoice.style.display = "none";
+
+};
+
+// DARK / LIGHT MODE
+
+document.getElementById("themeButton").onclick = function() {
+
+    document.body.classList.toggle("light");
+
+};
+
+// SOUND
+
+function playSound() {
+
+    if (!soundOn) return;
+
+    try {
+
+        const audio = new AudioContext();
+
+        const oscillator = audio.createOscillator();
+
+        const gain = audio.createGain();
+
+        oscillator.connect(gain);
+
+        gain.connect(audio.destination);
+
+        oscillator.frequency.value = 500;
+
+        gain.gain.value = 0.05;
+
+        oscillator.start();
+
+        oscillator.stop(audio.currentTime + 0.08);
+
+    } catch(error) {
+
+        console.log("Sound unavailable");
+
+    }
+
+}
+
+document.getElementById("soundButton").onclick = function() {
+
+    soundOn = !soundOn;
+
+    this.textContent = soundOn ? "Sound: ON" : "Sound: OFF";
+
+};
+
+</script>
+
+</body>
+</html>

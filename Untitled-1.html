@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+body {
+    background: #9d15cf;
+    color: rgb(255, 255, 255);
+    font-family: Arial;
+    text-align: center;
+    padding-top: 40px;
+}
+
+h1 {
+    color: #c4f30b;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 90px);
+    gap: 10px;
+    justify-content: center;
+    margin: 30px;
+}
+
+.cell {
+    width: 90px;
+    height: 90px;
+    background: #350fbe;
+    border: none;
+    border-radius: 12px;
+    color: rgb(222, 20, 64);
+    font-size: 40px;
+    cursor: pointer;
+}
+
+button.reset {
+    background: #8f0e39;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+    <h1>TIC-TAC-TOE</h1>
+
+<p> player X vs player O</p>
+
+<h2 id="status">Players X' turns</h2>
+
+<div class="board">
+<button class="cell"></button>
+<button class="cell"></button>
+<button class="cell"></button>
+<button class="cell"></button>
+<button class="cell"></button>
+<button class="cell"></button>
+<button class="cell"></button>
+<button class="cell"></button>
+<button class="cell"></button>
+
+</div>
+
+<button class="reset">Restart game></button>
+
+<script> 
+
+const cells = document.querySelectorAll(".cells")
+const statusText = document.getElementById("status")
+const resetButton = document.querySelector(".reset")
+
+let currentplayer= "X";
+let gsmeActive= true;
+
+[0, 1, 2]
+[3, 4, 5]
+[6, 7, 8]
+[0, 3, 6]
+[1, 4, 7]
+[2, 5, 8]
+[0, 4, 8]
+[2, 4, 6]
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>

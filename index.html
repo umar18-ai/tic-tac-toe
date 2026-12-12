@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe</title>
+
+<style>
+ 
+.menu {
+    text-align: center;
+    margin-top: 80px;
+}
+
+.menu h1 {
+    color: #2563eb;
+    font-size: 40px;
+}
+
+.menu button {
+    padding: 12px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.menu button:hover {
+    background: #1d4ed8;
+}
+</style>
+</head>
+
+<body>
+
+ 
+<div class="menu">
+
+    <h1>TIC TAC TOE</h1>
+    <p>Choose Your Game Mode</p>
+
+    <button id="twoPlayers">
+        2 Players
+    </button>
+
+    <button id="computer">
+        Vs Computer
+    </button>
+
+    <div id="difficulty" style="display: none;">
+
+        <h2>Select Difficulty</h2>
+
+        <button class="level" data-level="easy">
+            Easy
+        </button>
+
+        <button class="level" data-level="medium">
+            Medium
+        </button>
+
+        <button class="level" data-level="hard">
+            Hard
+        </button>
+
+    </div>
+
+</div>
+<script>
+    
+const twoPlayers = document.getElementById("twoPlayers");
+const computer = document.getElementById("computer");
+const difficulty = document.getElementById("difficulty");
+
+let gameMode = "";
+let computerLevel = "";
+
+twoPlayers.addEventListener("click", function() {
+
+    gameMode = "2players";
+
+    difficulty.style.display = "none";
+
+    console.log("2 Players Mode Selected");
+
+});
+
+computer.addEventListener("click", function() {
+
+    gameMode = "computer";
+
+    difficulty.style.display = "block";
+
+});
+
+const levels = document.querySelectorAll(".level");
+
+levels.forEach(function(button) {
+
+    button.addEventListener("click", function() {
+
+        computerLevel = button.dataset.level;
+
+        console.log("Game Mode:", gameMode);
+        console.log("Difficulty:", computerLevel);
+
+        alert("Computer Mode: " + computerLevel);
+
+    });
+
+});
+
+function computerMove() {
+
+    if (!gameActive) return;
+
+    let emptyCells = [];
+
+    cells.forEach(function(cell, index) {
+
+        if (cell.textContent === "") {
+            emptyCells.push(index);
+        }
+
+    });
+
+    if (emptyCells.length === 0) return;
+
+    let move;
+
+    if (computerLevel === "easy") {
+
+        // Random move
+        move = emptyCells[
+            Math.floor(Math.random() * emptyCells.length)
+        ];
+
+    }
+
+    else if (computerLevel === "medium") {
+
+        move = getSmartMove(emptyCells);
+
+    }
+
+    else if (computerLevel === "hard") {
+
+        move = getBestMove(emptyCells);
+
+    }
+
+    cells[move].textContent = "O";
+
+    checkWinner();
+
+}
+
+</script>
+
+</body>
+</html>
