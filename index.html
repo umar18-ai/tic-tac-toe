@@ -1,165 +1,348 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tic Tac Toe</title>
-
+<title>Tic Tac Toe — Neon Arena</title>
 <style>
- 
-.menu {
-    text-align: center;
-    margin-top: 80px;
+:root{
+  --bg:#090f1f;--panel:rgba(19,29,54,.88);--panel2:#172442;
+  --text:#f4f7ff;--muted:#9eaccb;--blue:#60a5fa;--cyan:#4de3d1;
+  --pink:#fb7acb;--gold:#ffd166;--line:rgba(164,190,255,.17);
+  --shadow:0 24px 70px rgba(0,0,0,.38);
 }
-
-.menu h1 {
-    color: #2563eb;
-    font-size: 40px;
-}
-
-.menu button {
-    padding: 12px 25px;
-    margin: 10px;
-    border: none;
-    border-radius: 10px;
-    background: #2563eb;
-    color: white;
-    font-size: 18px;
-    cursor: pointer;
-}
-
-.menu button:hover {
-    background: #1d4ed8;
-}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text);
+ background:radial-gradient(circle at 15% 10%,#1c3261 0,transparent 32%),
+ radial-gradient(circle at 85% 85%,#39204e 0,transparent 30%),var(--bg);
+ display:grid;place-items:center;padding:22px;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0}
+.app{width:min(100%,760px);position:relative}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{font-weight:900;letter-spacing:2px;font-size:14px;color:var(--muted)}
+.brand span{color:var(--cyan)}
+.top-actions{display:flex;gap:8px}
+.icon-btn{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text);
+ border-radius:12px;padding:9px 12px}
+.screen{display:none;animation:enter .35s ease}
+.screen.active{display:block}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.panel{background:linear-gradient(145deg,rgba(24,38,70,.95),rgba(13,21,41,.96));
+ border:1px solid var(--line);border-radius:28px;padding:clamp(22px,5vw,42px);box-shadow:var(--shadow)}
+.hero{text-align:center;padding:48px 24px}
+.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+h1{font-size:clamp(42px,9vw,76px);line-height:.98;margin:16px 0 12px;letter-spacing:-3px}
+h1 .x{color:var(--cyan)} h1 .o{color:var(--pink)}
+.subtitle{color:var(--muted);font-size:16px;line-height:1.6;max-width:470px;margin:0 auto 28px}
+.primary,.secondary,.mode-card,.level-card{border-radius:16px;padding:15px 20px;font-weight:800;transition:.18s}
+.primary{background:linear-gradient(100deg,#3b82f6,#22cbb8);color:#061326;box-shadow:0 10px 30px rgba(45,180,220,.22)}
+.primary:hover,.secondary:hover,.mode-card:hover,.level-card:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.secondary{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line)}
+.big-btn{min-width:220px;font-size:17px}
+.section-title{text-align:center;font-size:30px;margin:8px 0}
+.section-sub{text-align:center;color:var(--muted);margin:0 0 26px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mode-card,.level-card{text-align:left;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--text);min-height:150px}
+.mode-card .emoji{font-size:30px;display:block;margin-bottom:14px}
+.mode-card strong,.level-card strong{display:block;font-size:18px;margin-bottom:7px}
+.mode-card small,.level-card small{display:block;color:var(--muted);line-height:1.45;font-weight:500}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.level-card{text-align:center;min-height:125px}
+.level-card .emoji{font-size:26px;display:block;margin-bottom:9px}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:24px}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.game-title{font-size:22px;font-weight:900}
+.pill{font-size:12px;color:var(--cyan);background:rgba(77,227,209,.1);padding:8px 11px;border-radius:30px;border:1px solid rgba(77,227,209,.22)}
+.turn{font-size:18px;font-weight:800;text-align:center;margin:14px 0 18px}
+.turn span{color:var(--cyan)}
+.board{display:grid;grid-template-columns:repeat(3,min(25vw,112px));gap:10px;justify-content:center;margin:0 auto 22px}
+.cell{width:min(25vw,112px);height:min(25vw,112px);border-radius:20px;background:linear-gradient(145deg,#233657,#172541);
+ border:1px solid rgba(160,190,255,.18);color:white;font-size:clamp(38px,8vw,58px);font-weight:900;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:.15s}
+.cell:enabled:hover{background:#2b4268;transform:scale(1.035)}
+.cell.x{color:var(--cyan);text-shadow:0 0 22px rgba(77,227,209,.4)}
+.cell.o{color:var(--pink);text-shadow:0 0 22px rgba(251,122,203,.4)}
+.cell:disabled{cursor:default}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 auto;max-width:430px}
+.score{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center}
+.score small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.score b{display:block;font-size:23px;margin-top:4px}
+.game-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.result{text-align:center;padding:45px 20px}
+.result-icon{font-size:64px}
+.result h2{font-size:38px;margin:10px 0}
+.result p{color:var(--muted);margin-bottom:24px}
+.footer{text-align:center;color:#7281a4;font-size:12px;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+ background:#152746;border:1px solid var(--line);padding:12px 18px;border-radius:12px;transition:.25s;z-index:5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#fireworks{position:fixed;inset:0;pointer-events:none;z-index:4}
+body.light{--bg:#eaf0ff;--panel:#fff;--text:#14213d;--muted:#61708e;--line:rgba(30,60,110,.15)}
+body.light .panel{background:rgba(255,255,255,.92)}
+body.light .cell{background:linear-gradient(145deg,#dce7fa,#f4f7ff);color:#14213d}
+body.light .cell.x{color:#087f8c} body.light .cell.o{color:#c02678}
+body.light .mode-card,body.light .level-card{background:rgba(30,60,110,.05);color:var(--text)}
+@media(max-width:520px){body{padding:12px}.cards{grid-template-columns:1fr}.mode-card{min-height:115px}.levels{grid-template-columns:1fr}.level-card{min-height:90px}.hero{padding:36px 15px}.panel{border-radius:22px}}
 </style>
 </head>
-
 <body>
-
- 
-<div class="menu">
-
-    <h1>TIC TAC TOE</h1>
-    <p>Choose Your Game Mode</p>
-
-    <button id="twoPlayers">
-        2 Players
-    </button>
-
-    <button id="computer">
-        Vs Computer
-    </button>
-
-    <div id="difficulty" style="display: none;">
-
-        <h2>Select Difficulty</h2>
-
-        <button class="level" data-level="easy">
-            Easy
-        </button>
-
-        <button class="level" data-level="medium">
-            Medium
-        </button>
-
-        <button class="level" data-level="hard">
-            Hard
-        </button>
-
+<canvas id="fireworks"></canvas>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">GURU <span>ARCADE</span></div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">☼ Theme</button>
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound">🔊 Sound ON</button>
     </div>
+  </div>
 
+  <!-- SCREEN 1: HOME -->
+  <section class="screen active" id="home">
+    <div class="panel hero">
+      <div class="eyebrow">Classic game • Fresh energy</div>
+      <h1><span class="x">TIC</span> TAC<br><span class="o">TOE</span></h1>
+      <p class="subtitle">Three in a row. One smart move can change everything. Challenge a friend or test your skills against the computer.</p>
+      <button class="primary big-btn" id="playBtn">PLAY NOW&nbsp; →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: MODE -->
+  <section class="screen" id="mode">
+    <div class="panel">
+      <div class="eyebrow" style="text-align:center">Choose your battle</div>
+      <h2 class="section-title">Game mode</h2>
+      <p class="section-sub">How do you want to play?</p>
+      <div class="cards">
+        <button class="mode-card" id="manualBtn">
+          <span class="emoji">👥</span><strong>Manual / 2 Players</strong>
+          <small>Play on the same device. X and O take turns.</small>
+        </button>
+        <button class="mode-card" id="computerBtn">
+          <span class="emoji">🤖</span><strong>Vs Computer</strong>
+          <small>Choose a difficulty and challenge the AI.</small>
+        </button>
+      </div>
+      <div class="actions"><button class="secondary" data-go="home">← Back</button></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: SETUP -->
+  <section class="screen" id="setup">
+    <div class="panel">
+      <div class="eyebrow" style="text-align:center">Set your challenge</div>
+      <h2 class="section-title">Choose difficulty</h2>
+      <p class="section-sub">Pick how clever the computer should be.</p>
+      <div class="levels">
+        <button class="level-card" data-level="easy"><span class="emoji">🙂</span><strong>Easy</strong><small>Random moves</small></button>
+        <button class="level-card" data-level="medium"><span class="emoji">🧠</span><strong>Medium</strong><small>Wins or blocks when possible</small></button>
+        <button class="level-card" data-level="hard"><span class="emoji">🔥</span><strong>Hard</strong><small>Unbeatable strategy</small></button>
+      </div>
+      <div class="actions"><button class="secondary" data-go="mode">← Back</button></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: GAME -->
+  <section class="screen" id="game">
+    <div class="panel">
+      <div class="game-head">
+        <div class="game-title">⚡ Tic Tac Toe</div>
+        <div class="pill" id="modeLabel">2 PLAYERS</div>
+      </div>
+      <div class="turn" id="status">Player X's turn</div>
+      <div class="board" id="board">
+        <button class="cell" aria-label="Cell 1"></button><button class="cell" aria-label="Cell 2"></button><button class="cell" aria-label="Cell 3"></button>
+        <button class="cell" aria-label="Cell 4"></button><button class="cell" aria-label="Cell 5"></button><button class="cell" aria-label="Cell 6"></button>
+        <button class="cell" aria-label="Cell 7"></button><button class="cell" aria-label="Cell 8"></button><button class="cell" aria-label="Cell 9"></button>
+      </div>
+      <div class="scores">
+        <div class="score"><small>X wins</small><b id="xScore">0</b></div>
+        <div class="score"><small>Draws</small><b id="drawScore">0</b></div>
+        <div class="score"><small>O wins</small><b id="oScore">0</b></div>
+      </div>
+      <div class="game-actions">
+        <button class="primary" id="restartBtn">↻ Restart</button>
+        <button class="secondary" id="changeModeBtn">Change mode</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT SCREEN -->
+  <section class="screen" id="result">
+    <div class="panel result">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 id="resultTitle">X Wins!</h2>
+      <p id="resultText">Amazing match!</p>
+      <div class="actions">
+        <button class="primary big-btn" id="againBtn">Play again</button>
+        <button class="secondary" id="menuBtn">Main menu</button>
+      </div>
+    </div>
+  </section>
+  <div class="footer">Made to play • Built by Umar</div>
 </div>
+<div class="toast" id="toast"></div>
+
 <script>
-    
-const twoPlayers = document.getElementById("twoPlayers");
-const computer = document.getElementById("computer");
-const difficulty = document.getElementById("difficulty");
+const $ = id => document.getElementById(id);
+const screens = ["home","mode","setup","game","result"];
+const cells = [...document.querySelectorAll(".cell")];
+const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let mode = "manual", level = "easy", board = Array(9).fill("");
+let turn = "X", active = false, soundOn = true, scores = {X:0,O:0,draw:0};
+let audioCtx = null;
 
-let gameMode = "";
-let computerLevel = "";
+function showScreen(name){
+  screens.forEach(s => $(s).classList.toggle("active",s===name));
+}
+function beep(freq=500,duration=.09,type="sine",volume=.045){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type=type; osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+    gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime+duration);
+  }catch(e){}
+}
+function tapSound(){beep(560,.055,"sine",.025)}
+function celebrationSound(){
+  // Original synthesized celebratory burst (not an external sound file).
+  [660,880,1046,1320].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.055),i*115));
+  setTimeout(()=>{beep(180,.32,"sawtooth",.035);},420);
+  setTimeout(()=>{beep(990,.3,"triangle",.05);},520);
+}
+function drawSound(){beep(330,.16,"sine");setTimeout(()=>beep(260,.2,"sine"),170)}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1700)}
 
-twoPlayers.addEventListener("click", function() {
+$("playBtn").onclick=()=>{tapSound();showScreen("mode")};
+$("manualBtn").onclick=()=>{tapSound();mode="manual";startGame()};
+$("computerBtn").onclick=()=>{tapSound();mode="computer";showScreen("setup")};
+document.querySelectorAll("[data-level]").forEach(btn=>btn.onclick=()=>{level=btn.dataset.level;tapSound();startGame()});
+document.querySelectorAll("[data-go]").forEach(btn=>btn.onclick=()=>{tapSound();showScreen(btn.dataset.go)});
+$("changeModeBtn").onclick=()=>{tapSound();showScreen("mode")};
+$("menuBtn").onclick=()=>{tapSound();showScreen("home")};
+$("againBtn").onclick=()=>{tapSound();startGame()};
+$("restartBtn").onclick=()=>{tapSound();resetBoard()};
+$("themeBtn").onclick=()=>{document.body.classList.toggle("light");tapSound()};
+$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 Sound ON":"🔇 Sound OFF";if(soundOn)tapSound()};
 
-    gameMode = "2players";
-
-    difficulty.style.display = "none";
-
-    console.log("2 Players Mode Selected");
-
-});
-
-computer.addEventListener("click", function() {
-
-    gameMode = "computer";
-
-    difficulty.style.display = "block";
-
-});
-
-const levels = document.querySelectorAll(".level");
-
-levels.forEach(function(button) {
-
-    button.addEventListener("click", function() {
-
-        computerLevel = button.dataset.level;
-
-        console.log("Game Mode:", gameMode);
-        console.log("Difficulty:", computerLevel);
-
-        alert("Computer Mode: " + computerLevel);
-
-    });
-
-});
-
-function computerMove() {
-
-    if (!gameActive) return;
-
-    let emptyCells = [];
-
-    cells.forEach(function(cell, index) {
-
-        if (cell.textContent === "") {
-            emptyCells.push(index);
-        }
-
-    });
-
-    if (emptyCells.length === 0) return;
-
-    let move;
-
-    if (computerLevel === "easy") {
-
-        // Random move
-        move = emptyCells[
-            Math.floor(Math.random() * emptyCells.length)
-        ];
-
-    }
-
-    else if (computerLevel === "medium") {
-
-        move = getSmartMove(emptyCells);
-
-    }
-
-    else if (computerLevel === "hard") {
-
-        move = getBestMove(emptyCells);
-
-    }
-
-    cells[move].textContent = "O";
-
-    checkWinner();
-
+function startGame(){
+  $("modeLabel").textContent=mode==="manual"?"MANUAL • 2 PLAYERS":`VS COMPUTER • ${level.toUpperCase()}`;
+  resetBoard();showScreen("game");
+}
+function resetBoard(){
+  board=Array(9).fill("");turn="X";active=true;
+  cells.forEach(c=>{c.textContent="";c.className="cell";c.disabled=false});
+  updateStatus();
+}
+function updateStatus(){
+  $("status").innerHTML= mode==="computer" && turn==="O"
+    ? '<span>Computer</span> is thinking…'
+    : `<span>${mode==="manual"?"Player ":"You are "}${turn}</span>'s turn`;
+}
+function makeMove(i,player){
+  if(!active||board[i])return;
+  board[i]=player;cells[i].textContent=player;cells[i].classList.add(player.toLowerCase());cells[i].disabled=true;
+  tapSound();
+  const result=checkResult();
+  if(result){finish(result);return}
+  turn=player==="X"?"O":"X";updateStatus();
+  if(mode==="computer"&&turn==="O")setTimeout(computerMove,420);
+}
+cells.forEach((cell,i)=>cell.onclick=()=>{if(mode==="computer"&&turn!=="X")return;makeMove(i,turn)});
+function checkResult(){
+  for(const line of wins){const [a,b,c]=line;if(board[a]&&board[a]===board[b]&&board[b]===board[c])return board[a]}
+  return board.every(Boolean)?"draw":null;
+}
+function finish(result){
+  active=false;cells.forEach(c=>c.disabled=true);
+  if(result==="draw"){
+    scores.draw++;$("resultIcon").textContent="🤝";$("resultTitle").textContent="It's a Draw!";
+    $("resultText").textContent="A close match. Try another round!";drawSound();
+  }else{
+    scores[result]++;$("resultIcon").textContent="🏆";$("resultTitle").textContent=result+" Wins!";
+    const humanWon=mode==="manual"||(mode==="computer"&&result==="X");
+    $("resultText").textContent=mode==="manual"
+      ? `Player ${result} wins the match! Well played!`
+      : humanWon?"You beat the computer! What a brilliant win!":"The computer won this round. Try again!";
+    celebrationSound();
+    if(mode==="computer"&&result==="X")launchFireworks();
+  }
+  $("xScore").textContent=scores.X;$("oScore").textContent=scores.O;$("drawScore").textContent=scores.draw;
+  setTimeout(()=>showScreen("result"),450);
+}
+function computerMove(){
+  if(!active)return;
+  let move;
+  if(level==="easy"){
+    const empty=board.map((v,i)=>v===""?i:-1).filter(i=>i!==-1);
+    move=empty[Math.floor(Math.random()*empty.length)];
+  }else if(level==="medium")move=smartMove();
+  else move=bestMove();
+  if(move!==undefined&&move>=0)makeMove(move,"O");
+}
+function winnerFor(b,p){
+  return wins.some(line=>line.every(i=>b[i]===p));
+}
+function smartMove(){
+  const empty=board.map((v,i)=>v===""?i:-1).filter(i=>i!==-1);
+  for(const i of empty){board[i]="O";const win=winnerFor(board,"O");board[i]="";if(win)return i}
+  for(const i of empty){board[i]="X";const block=winnerFor(board,"X");board[i]="";if(block)return i}
+  if(empty.includes(4))return 4;
+  return empty[Math.floor(Math.random()*empty.length)];
+}
+function minimax(b,isMax){
+  if(winnerFor(b,"O"))return 10;
+  if(winnerFor(b,"X"))return -10;
+  if(b.every(Boolean))return 0;
+  if(isMax){
+    let best=-Infinity;
+    for(let i=0;i<9;i++)if(!b[i]){b[i]="O";best=Math.max(best,minimax(b,false));b[i]=""}
+    return best;
+  }else{
+    let best=Infinity;
+    for(let i=0;i<9;i++)if(!b[i]){b[i]="X";best=Math.min(best,minimax(b,true));b[i]=""}
+    return best;
+  }
+}
+function bestMove(){
+  let best=-Infinity,move=-1;
+  for(let i=0;i<9;i++)if(!board[i]){board[i]="O";const score=minimax(board,false);board[i]="";if(score>best){best=score;move=i}}
+  return move;
 }
 
+// Lightweight canvas fireworks for a human win against the computer.
+const canvas=$("fireworks"),ctx=canvas.getContext("2d");
+let particles=[],fireworkFrame=0;
+function resizeCanvas(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",resizeCanvas);resizeCanvas();
+function launchFireworks(){
+  const colors=["#4de3d1","#fb7acb","#ffd166","#60a5fa","#ffffff"];
+  for(let burst=0;burst<5;burst++){
+    const cx=innerWidth*(.18+Math.random()*.64),cy=innerHeight*(.18+Math.random()*.48);
+    for(let i=0;i<42;i++){
+      const angle=Math.PI*2*i/42,speed=1.5+Math.random()*4;
+      particles.push({x:cx,y:cy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+        life:55+Math.random()*25,max:80,color:colors[Math.floor(Math.random()*colors.length)],size:2+Math.random()*2});
+    }
+  }
+  if(!fireworkFrame)animateFireworks();
+}
+function animateFireworks(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.99;p.life--;
+    ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  if(particles.length){fireworkFrame=requestAnimationFrame(animateFireworks)}
+  else{cancelAnimationFrame(fireworkFrame);fireworkFrame=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
+}
 </script>
-
 </body>
 </html>
